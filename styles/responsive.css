@@ -5,8 +5,7 @@
   /* Nothing shows through behind the menu. */
   header::before { bottom: -0.9rem; background: linear-gradient(var(--bg) calc(100% - 0.9rem), transparent); }
   .hero { min-height: 0; padding-block: 6rem 0; }
-  .who { margin-top: 0; }
-  h1 { font-size: clamp(2.2rem, 10.8vw, 6rem); max-width: none; margin: 0.6rem 0 1rem; }
+  h1 { font-size: clamp(2.2rem, 10.8vw, 6rem); max-width: none; margin: 0 0 1rem; }
   .lead { max-width: none; }
   .foot { margin: max(14rem, 36svh) calc(-1 * var(--edge)) 0; padding: 0 var(--edge) 1.75rem; }
   .caption { margin-inline: 0; padding: 0; border-radius: 0; }
@@ -38,20 +37,27 @@
   .table > div { grid-template-columns: 1fr; padding: 0.9rem 0; }
   .table dd { font-size: 1.125rem; }
 }
+/* The name and role stay in view. There is no room for the links beside them. */
+@media (max-width: 800px) { header nav, .find span, .who span { display: none; } }
 @media (max-width: 560px) {
   header { gap: 0.5rem; padding-block: 0.7rem; }
+  header .button { flex-shrink: 0; }
   .flow li { padding-block: 0.25rem; font-size: 0.875rem; }
   .flow li::before { top: 0.45rem; }
   .flow li:not(:last-child)::after { top: 1.4rem; bottom: -0.25rem; }
   .hero .actions { display: grid; grid-template-columns: 1fr 1fr; }
   .hero .button { padding: 0.9rem 0.5rem; font-size: 1rem; text-align: center; }
-  /* The name stays in view. There is no room for the links beside it. */
-  header nav, .find span { display: none; }
   .find { padding: 0.75rem; margin-right: -0.5rem; }
-  .mark { font-size: clamp(1.0625rem, 5vw, 1.25rem); white-space: nowrap; }
+  .mark { font-size: clamp(1.0625rem, 5vw, 1.25rem); }
+  .who p { font-size: clamp(0.8125rem, 3.6vw, 0.9375rem); }
 }
 @media (max-width: 380px) {
   header .button { padding-inline: 0.9rem; }
+}
+@media (max-width: 350px) {
+  header { gap: 0.2rem; }
+  header .button { padding-inline: 0.65rem; font-size: 0.9375rem; }
+  .who p { font-size: 0.75rem; }
 }
 
 /* Short windows: no room for the list of systems under the text. */

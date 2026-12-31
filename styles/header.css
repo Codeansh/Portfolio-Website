@@ -3,7 +3,10 @@ header {
   padding: 1rem var(--edge); font-size: 1rem;
 }
 header::before { content: ''; position: absolute; inset: 0 0 -1.5rem; z-index: -1; background: linear-gradient(var(--bg) 45%, transparent); pointer-events: none; }
-.mark { text-decoration: none; margin-right: auto; font-size: 1.0625rem; letter-spacing: -0.02em; }
+/* Who this is, in view all the way down. */
+.who { margin-right: auto; line-height: 1.25; white-space: nowrap; }
+.who p { font-size: 0.9375rem; color: var(--soft); transition: color 0.35s; }
+.mark { display: block; text-decoration: none; font-size: 1.1875rem; letter-spacing: -0.02em; }
 header nav { display: flex; gap: clamp(0.9rem, 2vw, 1.9rem); }
 header nav a { text-decoration: none; padding: 0.6rem 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.35rem) / 0 2px no-repeat; transition: background-size 0.45s var(--out); }
 header nav a:hover, header nav a[aria-current] { background-size: 100% 2px; }

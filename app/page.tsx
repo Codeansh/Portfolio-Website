@@ -13,7 +13,10 @@ export default function Home() {
       <a className="skip" href="#work">Skip to work</a>
 
       <header>
-        <a href="#top" className="mark">Shivansh Pathak</a>
+        <div className="who">
+          <a href="#top" className="mark">Shivansh Pathak</a>
+          <p>Backend developer at Genpact<span>, Noida</span></p>
+        </div>
         <nav aria-label="Page">
           <a href="#work" data-spy="work">Work</a>
           <a href="#projects" data-spy="projects">Projects</a>
@@ -29,7 +32,6 @@ export default function Home() {
 
       <main>
         <section id="top" className="hero" data-shape="0">
-          <p className="who">Backend developer at Genpact, Noida</p>
           <h1><Words text="Nobody should have to wait for data." slow="wait" /></h1>
           <p className="lead">
             I build the backends that fix that: reports that run themselves, search that keeps up with your typing,
