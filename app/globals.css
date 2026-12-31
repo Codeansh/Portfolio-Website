@@ -5,6 +5,7 @@
 */
 @import '../styles/base.css';
 @import '../styles/header.css';
+@import '../styles/search.css';
 @import '../styles/hero.css';
 @import '../styles/work.css';
 @import '../styles/demos.css';

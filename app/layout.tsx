@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://shivansh-pathak.netlify.app'),
   title,
   description,
-  openGraph: { title, description, type: 'website' },
+  openGraph: { title, description, type: 'website', url: '/' },
+  twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = { themeColor: '#e6eaf1' }

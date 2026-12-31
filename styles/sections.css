@@ -1,5 +1,7 @@
 /* Skills and record */
-.skills { padding: 16rem var(--edge) 12rem; overflow-x: clip; }
+/* Room at both ends, so the rows never fly across the text: they settle before the heading arrives
+   and take off after the last line has gone. Links still land on the heading. */
+.skills { padding: max(16rem, 56svh) var(--edge) max(12rem, 62svh); overflow-x: clip; scroll-margin-top: calc(16rem - max(16rem, 56svh)); }
 .table { margin: 2.5rem 0 8rem; border-top: 1.5px solid var(--fg); }
 .table:last-child { margin-bottom: 0; }
 .table > div { display: grid; grid-template-columns: minmax(12rem, 1fr) 2.4fr; gap: 0.25rem 2rem; padding: 1.15rem 0; position: relative; }

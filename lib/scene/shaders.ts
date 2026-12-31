@@ -1,10 +1,15 @@
 export const vertex = /* glsl */ `
   // Place + hot, tilt, size + seed, for the shape being left (A) and the one being formed (B).
   attribute vec4 aPlaceA, aTiltA, aSizeA, aPlaceB, aTiltB, aSizeB;
+  attribute vec3 aName; // place in the word the rows spell on arrival
   uniform int uFrom, uTo;
   uniform float uMix, uTime, uIntro, uActA, uActB, uAspect;
+  uniform float uMelt; // 0 = spelling the word, 1 = part of the table
+  uniform vec2 uName; // width of the word, size of a row in it
+  uniform vec4 uFacing; // the camera's rotation
   uniform vec3 uMouse; // screen position, strength
   uniform vec3 uPulse; // screen position, seconds since it started
+  uniform float uFinding, uLit[RUNS]; // someone is searching; which runs of rows match
   varying vec3 vNormal, vLocal, vSize, vView;
   varying vec4 vTurn;
   varying float vHot, vSeed, vDepth;
@@ -110,7 +115,20 @@ export const vertex = /* glsl */ `
       hot = mix(hot, hb, m);
     }
 
-    // First appearance: the table is dealt out, row by row.
+    // On arrival the rows spell a word that faces the viewer, then melt into the table.
+    if (uMelt < 1.0) {
+      float m = clamp(uMelt * 1.7 - (seed * 0.25 + 0.45 * (aName.x + 0.5)), 0.0, 1.0);
+      m = m * m * m * (m * (m * 6.0 - 15.0) + 10.0);
+      float cell = uName.y;
+      vec3 word = vec3(0.0, -0.2, 0.0) + turn(uFacing, vec3(aName.xy * uName.x, -aName.z * cell * 1.6));
+      p = mix(word, p, m);
+      p.y += sin(m * 3.14159) * (seed - 0.3) * 1.2;
+      vec4 face = dot(uFacing, q) < 0.0 ? -uFacing : uFacing;
+      q = normalize(mix(face, q, m));
+      s = mix(vec3(cell * 0.86, cell * 0.86, cell * 1.5), s, m);
+    }
+
+    // First appearance: the rows are dealt out one after another.
     if (uIntro < 1.0) {
       float up = clamp(uIntro * 1.9 - (seed * 0.25 + 0.65 * clamp(0.5 - p.x / 9.0, 0.0, 1.0)), 0.0, 1.0);
       up = 1.0 - pow(1.0 - up, 4.0);
@@ -119,8 +137,13 @@ export const vertex = /* glsl */ `
       s *= up;
     }
 
-    // Rows near the cursor part and light up.
+    // While searching, only the matching rows are lit, and they rise towards the viewer.
     vec4 mid = viewMatrix * vec4(p, 1.0);
+    float match = uLit[gl_InstanceID * RUNS / COUNT];
+    hot = max(hot * (1.0 - uFinding), match);
+    mid.z += match * 0.55;
+
+    // Rows near the cursor part and light up.
     vec4 clip = projectionMatrix * mid;
     vec2 off = (clip.xy / clip.w - uMouse.xy) * vec2(uAspect, 1.0);
     float touch = smoothstep(0.3, 0.0, length(off)) * uMouse.z;

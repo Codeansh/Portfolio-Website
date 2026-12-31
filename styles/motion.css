@@ -15,9 +15,19 @@
   /* Leaving the first screen, the words lift off one after another. */
   .hero .w { transform: translateY(calc(var(--go, 0) * (var(--i) - 8) * 1.5rem)); }
   .hero .lead, .hero .actions { opacity: calc(1.5 - var(--go, 0) * 2.2); }
-  /* Demo cards swing up from lying flat. */
+  .hero .foot { opacity: calc(2.94 - var(--go, 0) * 5.88); }
+  /* Demo cards swing up from lying flat, and shrink away as their panel leaves. Always solid, never see-through. */
+  .demo { transform-origin: 50% 100%; scale: max(0, 1 - (1 - var(--stay, 1)) * 1.6); }
   .motion .rv.demo { opacity: 0; transform: perspective(1100px) translateY(7rem) rotateX(-48deg) scale(0.9); transform-origin: 50% 100%; transition: opacity 0.35s ease-out, transform 1.1s var(--out); }
+  .sort > div { transition: transform 0.7s var(--out); }
   .motion .rv.demo.in { opacity: 1; transform: perspective(1100px) rotateY(calc(var(--mx, 0) * 12deg)) rotateX(calc(var(--my, 0) * -10deg)); }
+  .side { transition: transform 0.7s var(--out), visibility 0s 0.3s; }
+  [data-turned] .flow li:not(:last-child)::after { animation: run 2.4s linear infinite; }
+  [data-turned] .flow li:nth-child(2)::after { animation-delay: 0.6s; }
+  [data-turned] .flow li:nth-child(3)::after { animation-delay: 1.2s; }
+  @keyframes run { 25%, 100% { background-position: 0 calc(100% + 0.7rem); } }
+  .bids.live > :last-child { animation: bid 0.5s var(--out); }
+  @keyframes bid { from { opacity: 0; transform: translateY(-1rem); } }
   .motion .table > .rv::after { transform: scaleX(0); transition: transform 1.2s var(--out) 0.1s; }
   .motion .table > .rv.in::after { transform: none; }
   .motion .table > .rv > dd { transform: translateX(3.5rem); transition: transform 1s var(--out); }
