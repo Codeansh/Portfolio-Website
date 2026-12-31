@@ -1,4 +1,4 @@
-## Live Website https://portfolio.shronlabs.me/
+## Live Website https://shivansh-pathak.netlify.app/
 
 ![The first screen of the portfolio: the headline "Nobody should have to wait for data" over a rolling sea of 3D rows](docs/screenshot.png)
 

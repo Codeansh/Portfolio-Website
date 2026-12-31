@@ -9,7 +9,7 @@ const description =
   'Nobody should have to wait for data. Backend developer at Genpact building report automation, search and data pipelines in Python, Java and AWS.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://portfolio.shronlabs.me'),
+  metadataBase: new URL('https://shivansh-pathak.netlify.app'),
   title,
   description,
   openGraph: { title, description, type: 'website' },
