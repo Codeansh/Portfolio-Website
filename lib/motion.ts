@@ -85,11 +85,12 @@ export function createProgress(): () => Progress {
 }
 
 /**
- * The stacked layout leaves a space above each section's text, and the picture scrolls
- * along inside it. That way it never sits behind words.
+ * The stacked layout leaves a space above each section's text (below it on the first
+ * screen, where the name and headline come first), and the picture scrolls along inside it. That way it never sits behind words.
  */
 function createStackedProgress(marks: HTMLElement[], state: Progress): () => Progress {
-  const header = document.querySelector<HTMLElement>('header')
+  const intro = document.querySelector('.hero .actions')
+  const proof = document.querySelector('.hero .proof')
   return () => {
     const vh = window.innerHeight
     state.at = 0
@@ -99,8 +100,9 @@ function createStackedProgress(marks: HTMLElement[], state: Progress): () => Pro
     let nearest = -Infinity
     let next = { y: 0, height: vh / 2 }
     marks.forEach((el, k) => {
-      const top = el.getBoundingClientRect().top + (k === 0 ? header?.offsetHeight ?? 0 : 0)
-      const bottom = el.firstElementChild!.getBoundingClientRect().top
+      const first = k === 0 && intro && proof
+      const top = first ? intro.getBoundingClientRect().bottom : el.getBoundingClientRect().top
+      const bottom = (first ? proof : el.firstElementChild!).getBoundingClientRect().top
       const centre = (top + bottom) / 2
       // The rows form this shape as its space scrolls into view, then play it on the way up.
       if (k > 0 && top < vh) state.at = k - 1 + clamp((vh - top) / (vh * 0.55))

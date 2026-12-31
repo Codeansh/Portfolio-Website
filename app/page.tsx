@@ -22,7 +22,7 @@ export default function Home() {
 
       <main>
         <section id="top" className="hero" data-shape="0">
-          <p className="who"><span className="me">Shivansh Pathak<br /></span>Backend developer at Genpact, Noida</p>
+          <p className="who">Backend developer at Genpact, Noida</p>
           <h1><Words text="Nobody should have to wait for data." slow="wait" /></h1>
           <p className="lead">
             I build the backends that fix that: reports that run themselves, search that keeps up with your typing,
