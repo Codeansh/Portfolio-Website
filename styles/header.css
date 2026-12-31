@@ -19,4 +19,6 @@ header nav a:hover, header nav a[aria-current] { background-size: 100% 2px; }
 .button.solid::before { transition: background 0.3s; }
 .button.solid:hover::before { background: #ff4d1f; }
 .button:active { transform: scale(0.97); }
+.find { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0; }
+.find:hover { color: var(--accent); }
 header .button { padding: 0.75rem 1.1rem; }

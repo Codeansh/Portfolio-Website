@@ -17,7 +17,9 @@ npm run dev
 | --- | --- |
 | `lib/content.ts` | All the work, projects, skills and links |
 | `app/` | The page, its metadata and the stylesheet entry point |
-| `components/` | Panels, demo cards, animated text and the 3D canvas |
+| `components/` | Panels, demo cards, search, animated text and the 3D canvas |
+| `lib/search.ts` | What the search finds, and which 3D rows light up for it |
+| `public/Shivansh-Pathak-Resume.pdf` | The public resume. Leave the phone number out when replacing it |
 | `lib/motion.ts` | Scroll and cursor behaviour outside the 3D layer |
 | `lib/scene/` | The 3D layer: shapes, camera views, shaders and the frame loop |
 | `styles/` | One file per part of the page |

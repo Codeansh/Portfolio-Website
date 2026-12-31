@@ -1,6 +1,7 @@
 import {
   BoxGeometry, Color, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Quaternion, ShaderMaterial, Vector2, Vector3,
 } from 'three'
+import { RUNS } from '../search'
 import { packName } from './name'
 import { fragment, vertex } from './shaders'
 import { COUNT, SHAPE_COUNT, packShape } from './shapes'
@@ -40,8 +41,9 @@ export function createRows(word: string, family: string) {
     uPulse: { value: new Vector3(0, 0, 3.1) },
     uRow: { value: new Color() }, uHot: { value: new Color() }, uBg: { value: new Color() }, uShade: { value: new Color() },
     uFade: { value: new Vector2(14, 30) },
+    uFinding: { value: 0 }, uLit: { value: new Float32Array(RUNS) },
   }
-  const material = new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms })
+  const material = new ShaderMaterial({ defines: { RUNS, COUNT }, vertexShader: vertex, fragmentShader: fragment, uniforms })
   const mesh = new Mesh(geometry, material)
   mesh.frustumCulled = false
 

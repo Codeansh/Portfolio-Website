@@ -1,7 +1,9 @@
+import { CopyButton } from '@/components/copy'
 import { Panel } from '@/components/panel'
+import { SearchButton, SearchDialog } from '@/components/search'
 import Stage from '@/components/stage'
 import { Roll, Words } from '@/components/text'
-import { EMAIL, GITHUB, LINKEDIN, PITCH, projects, record, skills, systems } from '@/lib/content'
+import { EMAIL, GITHUB, LINKEDIN, PITCH, RESUME, projects, record, skills, systems } from '@/lib/content'
 import { vars } from '@/lib/vars'
 
 export default function Home() {
@@ -17,8 +19,13 @@ export default function Home() {
           <a href="#projects" data-spy="projects">Projects</a>
           <a href="#skills" data-spy="skills">Skills</a>
         </nav>
+        <SearchButton className="find js" label="Search my work">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8" /><path d="m13 13 4.8 4.8" /></svg>
+          <span>Search</span>
+        </SearchButton>
         <a className="button" href={`mailto:${EMAIL}`}>Email me</a>
       </header>
+      <SearchDialog />
 
       <main>
         <section id="top" className="hero" data-shape="0">
@@ -30,14 +37,18 @@ export default function Home() {
           </p>
           <div className="actions">
             <a className="button solid" href="#work">See what I built</a>
+            <a className="button" href={RESUME} target="_blank" rel="noopener">Resume</a>
             <a className="button" href={LINKEDIN}>LinkedIn</a>
             <a className="button" href={GITHUB}>GitHub</a>
           </div>
-          <ul className="proof">
-            <li><a href="#scheduler"><strong><Roll text="3,500+" /></strong> reports a month, run automatically</a></li>
-            <li><a href="#data-grid"><strong>Half the wait</strong> for previews and grid queries</a></li>
-            <li><a href="#autocomplete"><strong>Milliseconds</strong> to search millions of values</a></li>
-          </ul>
+          <div className="foot">
+            <p className="caption">5,000 rows of data. Scroll to see what I do with them<span className="js">, or <SearchButton>search them</SearchButton></span>.</p>
+            <ul className="proof">
+              <li><a href="#scheduler"><strong><Roll text="3,500+" /></strong> reports a month, run automatically</a></li>
+              <li><a href="#data-grid"><strong>Half the wait</strong> for previews and grid queries</a></li>
+              <li><a href="#autocomplete"><strong>Milliseconds</strong> to search millions of values</a></li>
+            </ul>
+          </div>
         </section>
 
         <div id="work">
@@ -78,6 +89,8 @@ export default function Home() {
           </p>
           <p className="mail rv"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
           <div className="actions rv">
+            <CopyButton text={EMAIL} label="Copy email" />
+            <a className="button" href={RESUME} target="_blank" rel="noopener">Resume</a>
             <a className="button" href={LINKEDIN}>LinkedIn</a>
             <a className="button" href={GITHUB}>GitHub</a>
           </div>

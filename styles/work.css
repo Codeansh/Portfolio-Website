@@ -1,11 +1,11 @@
 .opener { min-height: 130svh; display: flex; align-items: center; padding: 10rem var(--edge); }
-.pitch { font-size: clamp(2.1rem, 3.9vw, 4rem); line-height: 1.08; text-shadow: 0 0 0.35em var(--bg), 0 0 0.7em var(--bg); font-weight: 600; font-stretch: 112%; letter-spacing: -0.03em; max-width: min(12em, 48vw); text-wrap: pretty; }
+.pitch { font-size: clamp(2.1rem, 3.9vw, 4rem); line-height: 1.08; text-shadow: 0 0 0.35em var(--bg), 0 0 0.7em var(--bg); font-weight: 600; font-stretch: 112%; letter-spacing: -0.03em; max-width: min(12em, 41vw); text-wrap: pretty; }
 .pitch > [aria-hidden] > span { opacity: clamp(0.18, calc(var(--p, 1) * (var(--n) + 3) - var(--i)), 1); }
 
 /* The panel holds still while its scene plays out, then moves on with the page. */
 .step { height: 240svh; }
-.hold { position: sticky; top: 0; height: 100svh; min-height: 40rem; opacity: var(--stay, 1); display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 5rem var(--edge) 5.5rem; }
-.copy { position: relative; width: min(38rem, 43vw); display: grid; gap: 1.25rem; }
+.hold { position: sticky; top: 0; height: 100svh; min-height: 40rem; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 5rem var(--edge) 5.5rem; }
+.copy { position: relative; opacity: var(--stay, 1); width: min(38rem, 43vw); display: grid; gap: 1.25rem; }
 .copy::before { content: ''; position: absolute; inset: -4rem -3rem; z-index: -1; background: radial-gradient(closest-side, var(--bg) 55%, transparent); opacity: 0.85; }
 .flip .copy { order: 1; justify-self: end; }
 .step h2 { font-size: clamp(2.3rem, min(4.1vw, 8svh), 4.6rem); line-height: 1; }
@@ -20,6 +20,8 @@
 
 /* The list of systems along the bottom edge. Each line fills with its section. */
 .index { position: sticky; z-index: 2; top: calc(100svh - 4.2rem); height: 0; display: flex; justify-content: center; gap: 1.5rem; padding: 0 var(--edge); font-size: 0.875rem; }
+.motion .index:not(.on) { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+.index { transition: opacity 0.3s; }
 .index a { height: max-content; background: var(--bg); text-decoration: none; color: var(--soft); position: relative; padding: 0.6rem 0; transition: color 0.25s; }
 .index a::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: #ff5f33; transform: scaleX(var(--a, 0)); transform-origin: 0 0; opacity: 0; transition: opacity 0.3s; }
 .index a:hover, .index a[aria-current] { color: var(--fg); }

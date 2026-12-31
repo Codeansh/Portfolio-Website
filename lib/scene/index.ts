@@ -22,6 +22,8 @@ const OPENING = HOLD_UNTIL + MELT
 const CAMERA_SETTLES = 2.2
 const WORD = 'SHIVANSH'
 const RIPPLE_EVERY = 5.5
+/** How far the table scrolls with the first screen, in screens. The numbers under it have faded by then. */
+const RIDE = 0.38
 /** From here on, sections are plain text: no demo, no opening move. */
 const LAST_PANEL = 7
 
@@ -35,6 +37,8 @@ const INDIGO = tone('#6f7ff5')
 export function createScene(
   canvas: HTMLCanvasElement,
   read: () => Progress,
+  /** Which runs of rows match a search, or null when nobody is searching. */
+  litRuns: () => Float32Array | null,
   /** Called when the background colour changes, so the page can match it. */
   paint: (bg: string, mood: Mood) => void
 ): RowsScene {
@@ -93,6 +97,11 @@ export function createScene(
     opened = still ? OPENING : Math.min(OPENING, opened + dt * (at > 0.02 || window.scrollY > 80 ? 4 : 1))
     if (!still) time += dt
     cursor.update(now, dt, still)
+
+    const lit = litRuns()
+    const ease = (from: number, to: number) => (still ? to : damp(from, to, 11, dt))
+    uniforms.uFinding.value = ease(uniforms.uFinding.value, lit ? 1 : 0)
+    uniforms.uLit.value.forEach((v, run, all) => { all[run] = ease(v, lit?.[run] ?? 0) })
 
     const pulse = uniforms.uPulse.value
     pulse.z += dt
@@ -160,7 +169,10 @@ export function createScene(
     // Slide the picture aside to leave room for the text. Stacked, it scrolls along in its own space.
     const side = mix(A.side, B.side, e) + (i === 0 ? passing * 0.12 : 0)
     const lift = (k: number) => (k === 0 || k > LAST_PANEL ? 0.02 : 0.08)
-    camera.setViewOffset(w, h, space ? 0 : -side * w, space ? h / 2 - space.y : h * mix(lift(i), lift(i + 1), e), w, h)
+    // The table rides up with the first screen, so the numbers below never slide across it.
+    const scrolled = window.scrollY / h
+    const ride = i === 0 ? (still ? scrolled : Math.min(scrolled, RIDE)) * (1 - e) : 0
+    camera.setViewOffset(w, h, space ? 0 : -side * w, space ? h / 2 - space.y : h * (mix(lift(i), lift(i + 1), e) + ride), w, h)
     camera.updateMatrixWorld()
   }
 

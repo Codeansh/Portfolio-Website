@@ -9,6 +9,7 @@ export const vertex = /* glsl */ `
   uniform vec4 uFacing; // the camera's rotation
   uniform vec3 uMouse; // screen position, strength
   uniform vec3 uPulse; // screen position, seconds since it started
+  uniform float uFinding, uLit[RUNS]; // someone is searching; which runs of rows match
   varying vec3 vNormal, vLocal, vSize, vView;
   varying vec4 vTurn;
   varying float vHot, vSeed, vDepth;
@@ -136,8 +137,13 @@ export const vertex = /* glsl */ `
       s *= up;
     }
 
-    // Rows near the cursor part and light up.
+    // While searching, only the matching rows are lit, and they rise towards the viewer.
     vec4 mid = viewMatrix * vec4(p, 1.0);
+    float match = uLit[gl_InstanceID * RUNS / COUNT];
+    hot = max(hot * (1.0 - uFinding), match);
+    mid.z += match * 0.55;
+
+    // Rows near the cursor part and light up.
     vec4 clip = projectionMatrix * mid;
     vec2 off = (clip.xy / clip.w - uMouse.xy) * vec2(uAspect, 1.0);
     float touch = smoothstep(0.3, 0.0, length(off)) * uMouse.z;

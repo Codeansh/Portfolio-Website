@@ -1,0 +1,40 @@
+/* Search box, see components/search.tsx. The page stays visible behind it so the rows can be seen lighting up. */
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* Buttons that need scripts wait for them. */
+html:not(.motion) .js { visibility: hidden; }
+
+.search {
+  --ink: #0d1433; --dim: #5b6385; --line: #e3e7f0; --tint: #f3f5fa;
+  position: fixed; inset: 5.25rem auto auto 50%; translate: -50% 0; width: min(34rem, calc(100vw - 2 * var(--edge))); max-height: min(30rem, calc(100dvh - 7rem));
+  flex-direction: column; overflow: hidden; border: 0; border-radius: 14px; background: #fff; color: var(--ink); color-scheme: light;
+  box-shadow: 0 30px 60px -20px rgb(4 8 30 / 0.5), 0 6px 16px -6px rgb(4 8 30 / 0.3); line-height: 1.3;
+}
+.search[open] { display: flex; }
+.search::backdrop { background: rgb(13 20 51 / 0.12); }
+.ask-box { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.ask-box input { flex: 1; min-width: 0; padding: 1.1rem 0 1.1rem 1.25rem; border: 0; outline: 0; background: none; color: inherit; font: 600 1.25rem/1.3 var(--font), system-ui, sans-serif; }
+.ask-box input::placeholder { color: var(--dim); font-weight: 400; opacity: 1; }
+.ask-box:focus-within { box-shadow: inset 0 -2px 0 #3f5dff; }
+.ask-box button { padding: 1rem 1.25rem; color: var(--dim); font-size: 0.9375rem; }
+.ask-box button:hover { color: var(--ink); }
+.search :focus-visible { outline-color: #3f5dff; outline-offset: -3px; }
+.ask-box input:focus-visible { outline: 0; }
+.tries { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem 1.25rem 0; }
+.tries button { padding: 0.55rem 0.9rem; border-radius: 99px; background: var(--tint); font-weight: 600; font-size: 0.9375rem; transition: background 0.2s; }
+.tries button:hover { background: #ffe1d8; }
+.count { padding: 0.85rem 1.25rem; color: var(--dim); font-size: 0.9375rem; }
+.count a { color: var(--ink); font-weight: 600; }
+.search ul { overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
+.search li + li { border-top: 1px solid var(--line); }
+.search li a { display: grid; gap: 0.15rem; padding: 0.8rem 1.25rem; text-decoration: none; }
+.search li a:hover, .search li a:focus-visible { background: var(--tint); }
+.search li span { color: var(--dim); font-size: 0.9375rem; }
+.search mark { background: #ffd9cc; color: var(--ink); font-weight: 600; border-radius: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .search[open] { animation: drop 0.4s var(--out); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-1.25rem) scale(0.98); } }
+}
+
+/* The words a result led to, marked on the page. See lib/jump.ts. */
+::highlight(found) { background-color: #ff4d1f; color: #0d1433; }
+[tabindex='-1']:focus { outline: 0; }

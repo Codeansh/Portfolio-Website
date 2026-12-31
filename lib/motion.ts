@@ -32,8 +32,12 @@ export function markCurrentLinks(): Stop {
   const links = all('[data-spy]')
   const observer = new IntersectionObserver(
     (list) => list.forEach((x) => {
-      links.filter((l) => l.dataset.spy === x.target.id).forEach((l) =>
-        x.isIntersecting ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'))
+      links.filter((l) => l.dataset.spy === x.target.id).forEach((l) => {
+        if (!x.isIntersecting) return l.removeAttribute('aria-current')
+        // Where two sections meet both count as on screen. Only the newer one is marked.
+        links.filter((o) => o.parentElement === l.parentElement).forEach((o) => o.removeAttribute('aria-current'))
+        l.setAttribute('aria-current', 'true')
+      })
     }),
     { rootMargin: '-50% 0px -50% 0px' }
   )
@@ -42,6 +46,23 @@ export function markCurrentLinks(): Stop {
     if (el) observer.observe(el)
   })
   return () => observer.disconnect()
+}
+
+/** The list of systems shows only while one of them holds the screen, so it never crosses other content. */
+export function showIndex(): Stop {
+  const index = document.querySelector('.index')
+  const steps = all('#work .step')
+  const update = () => {
+    const vh = window.innerHeight
+    const held = steps.some((el) => {
+      const r = el.getBoundingClientRect()
+      return r.top < vh * 0.04 && r.bottom > vh * 0.97
+    })
+    index?.classList.toggle('on', held)
+  }
+  update()
+  window.addEventListener('scroll', update, { passive: true })
+  return () => window.removeEventListener('scroll', update)
 }
 
 /**
@@ -90,7 +111,7 @@ export function createProgress(): () => Progress {
  */
 function createStackedProgress(marks: HTMLElement[], state: Progress): () => Progress {
   const intro = document.querySelector('.hero .actions')
-  const proof = document.querySelector('.hero .proof')
+  const foot = document.querySelector('.hero .foot')
   return () => {
     const vh = window.innerHeight
     state.at = 0
@@ -100,9 +121,9 @@ function createStackedProgress(marks: HTMLElement[], state: Progress): () => Pro
     let nearest = -Infinity
     let next = { y: 0, height: vh / 2 }
     marks.forEach((el, k) => {
-      const first = k === 0 && intro && proof
+      const first = k === 0 && intro && foot
       const top = first ? intro.getBoundingClientRect().bottom : el.getBoundingClientRect().top
-      const bottom = (first ? proof : el.firstElementChild!).getBoundingClientRect().top
+      const bottom = (first ? foot : el.firstElementChild!).getBoundingClientRect().top
       const centre = (top + bottom) / 2
       // The rows form this shape as its space scrolls into view, then play it on the way up.
       if (k > 0 && top < vh) state.at = k - 1 + clamp((vh - top) / (vh * 0.55))
@@ -184,6 +205,10 @@ export function tiltCards(): Stop {
   return () => window.removeEventListener('pointermove', tilt)
 }
 
+let glide: ((y: number) => void) | undefined
+/** Scrolls the page, eased when the wheel is. */
+export const scrollToY = (y: number) => (glide ? glide(y) : window.scrollTo({ top: y }))
+
 /** Eased wheel scrolling. Direction and distance stay the reader's own. */
 export function easeWheel(): Stop {
   let stopped = false
@@ -192,7 +217,8 @@ export function easeWheel(): Stop {
     .then(({ default: Lenis }) => {
       if (stopped) return
       const lenis = new Lenis({ lerp: 0.12, anchors: true, autoRaf: true })
-      stop = () => lenis.destroy()
+      glide = (y) => lenis.scrollTo(y)
+      stop = () => { glide = undefined; lenis.destroy() }
     })
     .catch(() => { /* Native scrolling is fine. */ })
   return () => { stopped = true; stop?.() }
