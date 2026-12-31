@@ -1,0 +1,58 @@
+/* Demo cards. Driven by --a, see components/demos.tsx. */
+.demo {
+  --card: #fff; --ink: #0d1433; --dim: #5b6385; --line: #dfe4ee; --good: #14724a; --bad: #c8330b;
+  align-self: end; justify-self: end; width: min(25rem, 36vw); background: var(--card); color: var(--ink);
+  border-radius: 14px; padding: 1.1rem 1.25rem 1.25rem; font-size: 1rem; line-height: 1.3; font-variant-numeric: tabular-nums;
+  box-shadow: 0 30px 60px -20px rgb(4 8 30 / 0.45), 0 6px 16px -6px rgb(4 8 30 / 0.3);
+}
+.flip .demo { justify-self: start; }
+.demo em { font-style: normal; }
+.t { --x: clamp(0, (var(--a, 1) - var(--from)) / (var(--to) - var(--from)), 1); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.7rem; }
+.top span { font-size: 0.8125rem; color: var(--dim); white-space: nowrap; }
+.bar { display: block; height: 0.5rem; border-radius: 9px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: #3f5dff; transform: translateX(calc((var(--x) - 1) * 100%)); }
+
+.run, .check, .sort > div, .race, .bids > div { display: grid; align-items: center; gap: 0.9rem; }
+.run { grid-template-columns: 7rem 1fr 5.2rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+.state { display: grid; text-align: right; font-weight: 600; font-size: 0.9375rem; }
+.state > * { grid-area: 1 / 1; }
+.s0 { color: var(--dim); font-weight: 400; opacity: calc(1 - var(--x) * 200); }
+.s1 { color: #3f5dff; opacity: min(var(--x) * 200, (0.99 - var(--x)) * 200); }
+.s2 { color: var(--good); opacity: calc((var(--x) - 0.99) * 200); }
+.again { color: var(--bad); background: var(--card); opacity: min((var(--x) - 0.35) * 200, (0.65 - var(--x)) * 200); }
+
+.field { border: 2px solid #3f5dff; border-radius: 8px; height: 2.8rem; padding: 0 0.8rem; display: flex; align-items: center; font-size: 1.1875rem; font-weight: 600; }
+.key { display: inline-block; overflow: hidden; max-width: calc(var(--x) * 1.2em); }
+.field i { width: 2px; height: 1.4rem; background: #3f5dff; margin-left: 1px; }
+.list { padding-top: 0.5rem; }
+.list > div { overflow: hidden; border-radius: 6px; }
+.list span { display: block; line-height: 2.4rem; padding: 0 0.8rem; }
+.gone { height: calc((1 - var(--x)) * 2.4rem); opacity: calc(1 - var(--x)); }
+.hit { height: 2.4rem; background: rgb(63 93 255 / calc(var(--x) * 0.14)); font-weight: 600; }
+
+.race { grid-template-columns: 3.6rem 1fr 3.2rem; padding: 0.7rem 0; }
+.race .bar { height: 1.5rem; border-radius: 5px; }
+.race .bar i { border-radius: 0; background: #a3abc4; }
+.race.now .bar i { background: #ff4d1f; }
+.race em { font-weight: 600; text-align: right; }
+
+.sort > div { grid-template-columns: 4.5rem 1fr 2rem; height: 2.5rem; border-top: 1px solid var(--line); background: var(--card); transform: translateY(calc(var(--shift) * (1 - var(--x)) * 2.5rem)); }
+.sort .bar i { transform: none; }
+.sort b { text-align: right; }
+
+.check { grid-template-columns: 1fr auto; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.check .state { min-width: 7rem; }
+.bad { color: var(--bad); opacity: calc((var(--x) - 0.99) * 200); }
+.fixed { color: var(--good); background: var(--card); opacity: var(--x); }
+.save { position: relative; display: grid; margin-top: 0.7rem; border-radius: 8px; overflow: hidden; background: var(--line); text-align: center; font-weight: 600; line-height: 2.8rem; }
+.save span { grid-area: 1 / 1; color: var(--dim); }
+.save span + span { background: #14724a; color: #fff; clip-path: inset(0 calc((1 - var(--x)) * 100%) 0 0); }
+
+.answer { font-size: 1.1875rem; line-height: 1.45; }
+.answer span { opacity: max(0.08, var(--x)); }
+.source { margin-top: 0.9rem; padding: 0.6rem 0.8rem; border-radius: 8px; background: rgb(255 77 31 / 0.13); opacity: var(--x); transform: translateY(calc((1 - var(--x)) * 0.8rem)); }
+
+.bids { display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 10rem; }
+.bids > div { grid-template-columns: 1fr auto; overflow: hidden; height: calc(var(--x) * 2.5rem); opacity: var(--x); border-top: 1px solid var(--line); color: var(--dim); }
+.bids > div:last-child { color: var(--ink); font-size: 1.25rem; }

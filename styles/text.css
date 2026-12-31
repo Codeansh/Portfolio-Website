@@ -1,0 +1,12 @@
+/* Animated text, see components/text.tsx. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.06em 0.16em 0; margin: -0.06em -0.06em -0.16em 0; white-space: pre; }
+.w > span { display: inline-block; }
+
+/* "wait" in the headline fills like a loading bar. */
+.slow > span { background: linear-gradient(var(--fg) 0 0) 0 0 / 100% 100% no-repeat, linear-gradient(#ff4d1f 0 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* A counter: each digit is a strip of 0 to 9, moved to the right place. */
+.roll { display: inline-flex; }
+.digit { display: inline-block; height: 1.1em; overflow: hidden; line-height: 1.1; }
+.roll > span { line-height: 1.1; }
+.digit > span { display: grid; transform: translateY(calc(var(--d) * -1.1em)); }

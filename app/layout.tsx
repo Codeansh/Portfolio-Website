@@ -1,26 +1,26 @@
-
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Archivo } from 'next/font/google'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'] })
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font', display: 'swap' })
+
+const title = 'Shivansh Pathak, backend developer'
+const description =
+  'Nobody should have to wait for data. Backend developer at Genpact building report automation, search and data pipelines in Python, Java and AWS.'
 
 export const metadata: Metadata = {
-  title: 'Portfolio',
-  description: 'My Portfolio',
+  metadataBase: new URL('https://portfolio.shronlabs.me'),
+  title,
+  description,
+  openGraph: { title, description, type: 'website' },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const viewport: Viewport = { themeColor: '#e6eaf1' }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-    <html>
-      <body className={inter.className}>{children}   
-      </body>       
+    <html lang="en" className={archivo.variable}>
+      <body>{children}</body>
     </html>
-    </>
   )
 }

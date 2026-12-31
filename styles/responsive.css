@@ -1,0 +1,36 @@
+/* Phones and tall windows: picture above, text on solid colour below. */
+@media (max-aspect-ratio: 9/10) {
+  body { font-size: 1.0625rem; }
+  .index { display: none; }
+  .hero { padding-top: 5rem; }
+  .who { margin-top: 35svh; }
+  h1 { font-size: clamp(2.6rem, 11.6vw, 6rem); margin: 0.6rem 0 1rem; }
+  .lead { max-width: none; }
+  .proof { grid-template-columns: 1fr; gap: 0.8rem; padding-top: 2.25rem; }
+  .proof strong { font-size: 1.35rem; }
+  .opener { min-height: 100svh; padding-block: 6rem; }
+  .pitch { max-width: none; }
+  body::before { display: none; }
+  .step { height: auto; padding: 56svh 0 0; }
+  .hold { position: static; height: auto; min-height: 0; display: block; padding: 1.75rem var(--edge) 4rem; background: var(--bg); }
+  .copy { width: 100%; }
+  .result { display: block; }
+  .step h2 { font-size: clamp(2rem, 8.6vw, 4rem); }
+  .copy::before { display: none; }
+  .demo { width: 100%; max-width: 30rem; margin-top: 2rem; }
+  .contact { justify-content: flex-start; padding: 56svh 0 0; min-height: 0; gap: 0; }
+  .contact > * { max-width: none; background: var(--bg); padding: 0.75rem var(--edge); }
+  .contact > :first-child { padding-top: 1.5rem; }
+  .contact > :last-child { padding-bottom: 4rem; }
+  .skills { padding: 6rem 0 5rem; }
+  .skills > * { background: var(--bg); padding-inline: var(--edge); }
+  .table { margin: 0; padding-block: 1.5rem 4rem; border-top: 0; }
+  .table > div { grid-template-columns: 1fr; padding: 0.9rem 0; }
+  .table dd { font-size: 1.125rem; }
+}
+@media (max-width: 560px) {
+  header { gap: 1rem; padding-block: 0.7rem; }
+  header .mark { display: none; }
+  .me { display: inline; }
+  header nav { margin-right: auto; }
+}

@@ -1,0 +1,19 @@
+/* Skills and record */
+.skills { padding: 16rem var(--edge) 12rem; overflow-x: clip; }
+.table { margin: 2.5rem 0 8rem; border-top: 1.5px solid var(--fg); }
+.table:last-child { margin-bottom: 0; }
+.table > div { display: grid; grid-template-columns: minmax(12rem, 1fr) 2.4fr; gap: 0.25rem 2rem; padding: 1.15rem 0; position: relative; }
+.table > div::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--rule); transform-origin: 0 0; }
+.table dt { color: var(--soft); }
+.table dd { font-size: 1.3125rem; line-height: 1.4; font-weight: 500; }
+.table.strong dt { color: var(--fg); font-size: clamp(1.9rem, 3vw, 2.8rem); font-weight: 700; font-stretch: 118%; letter-spacing: -0.035em; line-height: 1.1; }
+.table.strong > div { align-items: center; }
+.table.strong dd { font-weight: 400; }
+
+/* Contact */
+.contact { min-height: 115svh; display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 6rem var(--edge); }
+.contact > * { max-width: min(36rem, 42vw); }
+.contact p { font-size: 1.25rem; line-height: 1.5; }
+.contact .mail { font-size: clamp(1.3rem, 2.5vw, 2.2rem); line-height: 1.2; }
+.mail a { text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+.contact .actions { margin: 0; }

@@ -1,0 +1,33 @@
+/* Quick, once, transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .w > span { animation: rise 0.8s var(--out) calc(var(--i) * 45ms) backwards; }
+  .hero .slow > span { animation: rise 0.8s var(--out) 180ms backwards, load 2.2s steps(1) 0.7s backwards; }
+  @keyframes load {
+    0% { background-size: 0% 100%, auto; } 9% { background-size: 12% 100%, auto; } 20% { background-size: 27% 100%, auto; }
+    34% { background-size: 34% 100%, auto; } 52% { background-size: 41% 100%, auto; } 70% { background-size: 58% 100%, auto; }
+    84% { background-size: 63% 100%, auto; } 100% { background-size: 100% 100%, auto; }
+  }
+  @keyframes rise { from { transform: translateY(105%) rotate(5deg); } }
+  .motion .rv .w > span { transform: translateY(105%) rotate(5deg); transform-origin: 0 100%; transition: transform 0.8s var(--out) calc((var(--i) + var(--after, 0)) * 45ms); }
+  .motion .rv.in .w > span { transform: none; }
+  .motion .rv:not(:has(.w)):not(.copy), .motion .copy > :not(h2) { opacity: 0; transform: translateY(26px); transition: opacity 0.4s ease-out var(--s, 0s), transform 0.75s var(--out) var(--s, 0s); }
+  .motion .rv.in:not(:has(.w)):not(.copy), .motion .copy.in > :not(h2) { opacity: 1; transform: none; }
+  /* Leaving the first screen, the words lift off one after another. */
+  .hero .w { transform: translateY(calc(var(--go, 0) * (var(--i) - 8) * 1.5rem)); }
+  .hero .lead, .hero .actions { opacity: calc(1.5 - var(--go, 0) * 2.2); }
+  /* Demo cards swing up from lying flat. */
+  .motion .rv.demo { opacity: 0; transform: perspective(1100px) translateY(7rem) rotateX(-48deg) scale(0.9); transform-origin: 50% 100%; transition: opacity 0.35s ease-out, transform 1.1s var(--out); }
+  .motion .rv.demo.in { opacity: 1; transform: perspective(1100px) rotateY(calc(var(--mx, 0) * 12deg)) rotateX(calc(var(--my, 0) * -10deg)); }
+  .motion .table > .rv::after { transform: scaleX(0); transition: transform 1.2s var(--out) 0.1s; }
+  .motion .table > .rv.in::after { transform: none; }
+  .motion .table > .rv > dd { transform: translateX(3.5rem); transition: transform 1s var(--out); }
+  .motion .table > .rv.in > dd { transform: none; }
+  .copy > :nth-child(3) { --s: 0.25s; }
+  .copy > :nth-child(4) { --s: 0.32s; }
+  .copy > :nth-child(5) { --s: 0.38s; }
+  .hero .digit > span { animation: roll 1.5s var(--out) calc(0.25s + var(--i) * 70ms) backwards; }
+  @keyframes roll { from { transform: translateY(0); } }
+  .motion .rv:not(.in) .digit > span { transform: translateY(0); }
+  .rv .digit > span { transition: transform 1.3s var(--out) calc(0.15s + var(--i) * 70ms); }
+}
+@media print { .rv, .rv * { opacity: 1 !important; transform: none !important; } .stage, header { display: none; } }
