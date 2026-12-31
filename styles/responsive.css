@@ -4,11 +4,14 @@
   .index { display: none; }
   /* Nothing shows through behind the menu. */
   header::before { bottom: -0.9rem; background: linear-gradient(var(--bg) calc(100% - 0.9rem), transparent); }
-  .hero { padding-top: 4rem; }
-  .who { margin-top: 30svh; }
+  .hero { min-height: 0; padding-block: 6rem 0; }
+  .who { margin-top: 0; }
   h1 { font-size: clamp(2.2rem, 10.8vw, 6rem); max-width: none; margin: 0.6rem 0 1rem; }
   .lead { max-width: none; }
-  .proof { grid-template-columns: 1fr; gap: 0.8rem; padding-top: 2.25rem; }
+  .proof { grid-template-columns: 1fr; gap: 0.8rem; margin: max(14rem, 36svh) calc(-1 * var(--edge)) 0; padding: 0 var(--edge) 1.75rem; }
+  /* The picture leaves behind these, not through them. */
+  .proof, .opener { position: relative; background: var(--bg); }
+  .proof::before { content: ''; position: absolute; inset: -1.5rem 0 auto; height: 1.5rem; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
   .proof strong { font-size: 1.35rem; }
   .opener { min-height: 0; padding-block: 5rem 4rem; }
   .pitch { max-width: none; }
@@ -36,9 +39,9 @@
 @media (max-width: 560px) {
   header { gap: 1rem; padding-block: 0.7rem; }
   .hero .button { padding: 0.9rem 0.95rem; font-size: 1rem; }
-  header .mark { display: none; }
-  .me { display: inline; }
-  header nav { margin-right: auto; }
+  /* The name stays in view. There is no room for the links beside it. */
+  header nav { display: none; }
+  .mark { font-size: 1.25rem; }
 }
 @media (max-width: 380px) {
   .hero .button { padding: 0.85rem 0.75rem; font-size: 0.9375rem; }
@@ -61,6 +64,7 @@
   .flip .copy { grid-column: 2; }
   .step h2 { font-size: 1.9rem; }
   .copy { gap: 0.8rem; }
+  .copy::before { inset: -2rem calc(-1 * var(--edge)); }
   .line { font-size: 1.0625rem; }
   .demo { display: none; }
   .skills { padding-block: 6rem; }
