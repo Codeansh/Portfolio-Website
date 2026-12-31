@@ -6,7 +6,12 @@ import { SHAPE_COUNT } from './shapes'
 import { MOODS, VIEWS, type Mood } from './views'
 
 /** `at` is the scroll position in shapes (2.5 = halfway from 2 to 3); `act[k]` is how far through section k we are. */
-export type Progress = { at: number; act: number[] }
+export type Progress = {
+  at: number
+  act: number[]
+  /** Stacked layout only: the space the picture has, as its centre on screen and its height in pixels. */
+  space: { y: number; height: number } | null
+}
 export type RowsScene = { dispose: () => void }
 
 const INTRO_SECONDS = 2.2
@@ -63,10 +68,12 @@ export function createScene(
   let time = 0
   let intro = 0
   let lean = 0
+  let space = first.space
 
   /** Ease everything towards where the page is now. */
   const advance = (now: number, dt: number, still: boolean) => {
     const goal = read()
+    space = goal.space
     const was = at
     at = still ? Math.round(goal.at) : damp(at, goal.at, 8, dt)
     for (let k = 0; k < act.length; k++) act[k] = still ? 1 : damp(act[k], goal.act[k], 8, dt)
@@ -77,7 +84,7 @@ export function createScene(
 
     const pulse = uniforms.uPulse.value
     pulse.z += dt
-    if (!still && at < 0.04 && pulse.z > RIPPLE_EVERY) ripple(-0.15, 0.1)
+    if (!still && at < 0.04 && pulse.z > RIPPLE_EVERY) ripple(-0.15, space ? 1 - (space.y / h) * 2 : 0.1)
   }
 
   const placeRows = (i: number, m: number, still: boolean) => {
@@ -98,13 +105,17 @@ export function createScene(
     const B = VIEWS[i + 1]
     const e = smooth(m)
     const passing = Math.sin(m * Math.PI)
-    const tall = w / h < 0.9
+    const tall = space !== null
     const settle = 1 - (1 - intro) ** 4
 
     // Fit the picture to its share of the screen, whatever the window shape.
-    const fit = tall ? clamp(0.86 / (w / h), 1, 2.1) : Math.max(1, 1.62 / (w / h))
+    // The table and the envelope are wide and low, so they need less height than the rest.
+    const height = (k: number) => (k === 0 || k === SHAPE_COUNT - 1 ? 0.52 : 0.93)
+    const fit = space
+      ? Math.max(0.97 / (w / h), (mix(height(i), height(i + 1), e) * h) / space.height)
+      : Math.max(1, 1.62 / (w / h))
     // Between shapes the camera moves in close. Leaving the hero, it dives through the table.
-    const dive = 1 - passing * (i === 0 ? 0.4 : 0.16)
+    const dive = tall ? 1 : 1 - passing * (i === 0 ? 0.4 : 0.16)
     // Each scene opens close up and pulls back as it plays.
     const near = (k: number) => (still || tall || k === 0 || k > LAST_PANEL ? 1 : 0.84 + 0.16 * smooth(Math.min(1, act[k] / 0.4)))
 
@@ -127,10 +138,10 @@ export function createScene(
     // The picture leans into a fast scroll and rights itself after.
     camera.rotateZ(lean * 0.13)
 
-    // Slide the picture aside to leave room for the text.
+    // Slide the picture aside to leave room for the text. Stacked, it scrolls along in its own space.
     const side = mix(A.side, B.side, e) + (i === 0 ? passing * 0.12 : 0)
     const lift = (k: number) => (k === 0 || k > LAST_PANEL ? 0.02 : 0.08)
-    camera.setViewOffset(w, h, tall ? 0 : -side * w, tall ? h * 0.22 : h * mix(lift(i), lift(i + 1), e), w, h)
+    camera.setViewOffset(w, h, space ? 0 : -side * w, space ? h / 2 - space.y : h * mix(lift(i), lift(i + 1), e), w, h)
     camera.updateMatrixWorld()
   }
 
