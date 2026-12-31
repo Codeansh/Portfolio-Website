@@ -14,7 +14,13 @@ export type Progress = {
 }
 export type RowsScene = { dispose: () => void }
 
-const INTRO_SECONDS = 2.2
+/** The opening, in seconds: rows arrive as a word, hold it, then melt into the table. */
+const ARRIVE = 1.5
+const HOLD_UNTIL = 2.6
+const MELT = 1.5
+const OPENING = HOLD_UNTIL + MELT
+const CAMERA_SETTLES = 2.2
+const WORD = 'SHIVANSH'
 const RIPPLE_EVERY = 5.5
 /** From here on, sections are plain text: no demo, no opening move. */
 const LAST_PANEL = 7
@@ -33,11 +39,15 @@ export function createScene(
   paint: (bg: string, mood: Mood) => void
 ): RowsScene {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  let ratio = Math.min(window.devicePixelRatio, 1.5)
+  // Phone screens pack in more pixels, and the rows are drawn smaller there, so softness shows.
+  const phone = window.matchMedia('(pointer: coarse)').matches
+  const sharpest = Math.min(window.devicePixelRatio, phone ? 2.5 : 1.5)
+  const softest = Math.min(sharpest, phone ? 1.5 : 0.75)
+  let ratio = sharpest
   renderer.setPixelRatio(ratio)
   renderer.setClearColor(0, 0)
 
-  const rows = createRows()
+  const rows = createRows(WORD, getComputedStyle(canvas).fontFamily)
   const { uniforms } = rows
   const scene = new Scene()
   scene.add(rows.mesh)
@@ -66,7 +76,8 @@ export function createScene(
   const act = [...first.act]
   let at = first.at
   let time = 0
-  let intro = 0
+  // Only for those who arrive at the top. Anyone who lands further down goes straight in.
+  let opened = first.at < 0.02 ? 0 : OPENING
   let lean = 0
   let space = first.space
 
@@ -78,7 +89,8 @@ export function createScene(
     at = still ? Math.round(goal.at) : damp(at, goal.at, 8, dt)
     for (let k = 0; k < act.length; k++) act[k] = still ? 1 : damp(act[k], goal.act[k], 8, dt)
     lean = damp(lean, still ? 0 : clamp((at - was) / dt / 2.2, -1, 1), 5, dt)
-    intro = still ? 1 : Math.min(1, intro + dt / INTRO_SECONDS)
+    // Scrolling away hurries the opening along.
+    opened = still ? OPENING : Math.min(OPENING, opened + dt * (at > 0.02 || window.scrollY > 80 ? 4 : 1))
     if (!still) time += dt
     cursor.update(now, dt, still)
 
@@ -93,7 +105,8 @@ export function createScene(
     uniforms.uActA.value = act[i]
     uniforms.uActB.value = act[i + 1]
     uniforms.uTime.value = still ? 2 : time
-    uniforms.uIntro.value = intro
+    uniforms.uIntro.value = Math.min(1, opened / ARRIVE)
+    uniforms.uMelt.value = clamp((opened - HOLD_UNTIL) / MELT)
     cursor.writeTo(uniforms.uMouse.value)
   }
 
@@ -106,7 +119,7 @@ export function createScene(
     const e = smooth(m)
     const passing = Math.sin(m * Math.PI)
     const tall = space !== null
-    const settle = 1 - (1 - intro) ** 4
+    const settle = 1 - (1 - Math.min(1, opened / CAMERA_SETTLES)) ** 4
 
     // Fit the picture to its share of the screen, whatever the window shape.
     // The table and the envelope are wide and low, so they need less height than the rest.
@@ -138,6 +151,12 @@ export function createScene(
     // The picture leans into a fast scroll and rights itself after.
     camera.rotateZ(lean * 0.13)
 
+    // The word keeps the same width on screen wherever the camera is.
+    const across = 2 * distance * Math.tan((camera.fov * Math.PI) / 360) * (w / h)
+    const width = across * (tall ? 0.86 : 0.29)
+    uniforms.uName.value.set(width, width * rows.cell)
+    uniforms.uFacing.value.copy(camera.quaternion)
+
     // Slide the picture aside to leave room for the text. Stacked, it scrolls along in its own space.
     const side = mix(A.side, B.side, e) + (i === 0 ? passing * 0.12 : 0)
     const lift = (k: number) => (k === 0 || k > LAST_PANEL ? 0.02 : 0.08)
@@ -162,19 +181,38 @@ export function createScene(
     if (css !== painted) paint((painted = css), e < 0.5 ? moodA : moodB)
   }
 
-  /** On a slow machine give up sharpness, never smoothness. */
+  /**
+   * On a slow machine give up sharpness, never smoothness. Some phones hold every page to
+   * 30 frames a second to save battery: there a softer picture gains nothing, so put it back.
+   */
   let spent = 0
   let frames = 0
+  let slowRuns = 0
+  let tried: { ratio: number; pace: number } | null = null
+  let settled = false
+  const sharpen = (value: number) => {
+    ratio = value
+    renderer.setPixelRatio(ratio)
+    resize()
+  }
   const keepPace = (seconds: number) => {
-    if (seconds > 0.2) return
+    // The opening is busy loading, so it says little about the machine.
+    if (settled || opened < OPENING || seconds > 0.2) return
     spent += seconds
     if (++frames < 40) return
-    if (spent / frames > 1 / 50 && ratio > 0.75) {
-      ratio = Math.max(0.75, ratio - 0.25)
-      renderer.setPixelRatio(ratio)
-      resize()
-    }
+    const pace = spent / frames
     spent = frames = 0
+    if (tried && pace > tried.pace * 0.85) {
+      sharpen(tried.ratio)
+      settled = true
+      return
+    }
+    tried = null
+    slowRuns = pace > 1 / 50 ? slowRuns + 1 : 0
+    if (slowRuns < 2 || ratio <= softest) return
+    tried = { ratio, pace }
+    slowRuns = 0
+    sharpen(Math.max(softest, ratio - 0.5))
   }
 
   let prev = 0
