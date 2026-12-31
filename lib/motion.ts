@@ -50,8 +50,11 @@ export function markCurrentLinks(): Stop {
  */
 export function createProgress(): () => Progress {
   const marks = all('[data-shape]')
-  const state: Progress = { at: 0, act: marks.map(() => 0) }
+  const state: Progress = { at: 0, act: marks.map(() => 0), space: null }
+  const stacked = createStackedProgress(marks, state)
   return () => {
+    if (isTall()) return stacked()
+    state.space = null
     const vh = window.innerHeight
     const mid = vh * 0.5
     let last = 0
@@ -81,6 +84,47 @@ export function createProgress(): () => Progress {
   }
 }
 
+/**
+ * The stacked layout leaves a space above each section's text, and the picture scrolls
+ * along inside it. That way it never sits behind words.
+ */
+function createStackedProgress(marks: HTMLElement[], state: Progress): () => Progress {
+  const header = document.querySelector<HTMLElement>('header')
+  return () => {
+    const vh = window.innerHeight
+    state.at = 0
+    let total = 0
+    let y = 0
+    let height = 0
+    let nearest = -Infinity
+    let next = { y: 0, height: vh / 2 }
+    marks.forEach((el, k) => {
+      const top = el.getBoundingClientRect().top + (k === 0 ? header?.offsetHeight ?? 0 : 0)
+      const bottom = el.firstElementChild!.getBoundingClientRect().top
+      const centre = (top + bottom) / 2
+      // The rows form this shape as its space scrolls into view, then play it on the way up.
+      if (k > 0 && top < vh) state.at = k - 1 + clamp((vh - top) / (vh * 0.55))
+      state.act[k] = clamp((vh * 0.8 - centre) / (vh * 0.5))
+
+      // Sections without a real space, like skills, show no picture.
+      if (bottom - top < vh * 0.2) return
+      const visible = Math.min(bottom, vh) - Math.max(top, 0)
+      if (visible > 0) {
+        total += visible
+        y += centre * visible
+        height += (bottom - top) * visible
+      }
+      if (visible > nearest) {
+        nearest = visible
+        next = { y: centre, height: bottom - top }
+      }
+    })
+    // With two spaces on screen, move from one to the other as they trade places.
+    state.space = total > 0 ? { y: y / total, height: height / total } : next
+    return state
+  }
+}
+
 /** Turns scroll position into the CSS variables that drive the headline, the statement and the demos. */
 export function playOnScroll(): Stop {
   const hero = document.querySelector<HTMLElement>('.hero')
@@ -94,20 +138,25 @@ export function playOnScroll(): Stop {
   const update = () => {
     const vh = window.innerHeight
     const tall = isTall()
-    if (window.scrollY < vh * 1.2) hero?.style.setProperty('--go', (window.scrollY / vh).toFixed(4))
+    const scrolled = window.scrollY
+    // Measure everything before changing anything, so the browser lays the page out once.
+    const stepBoxes = steps.map(({ el, demo }) => (tall ? demo : el).getBoundingClientRect())
+    const scrubBoxes = scrubs.map((el) => el.getBoundingClientRect())
 
-    steps.forEach(({ el, demo, tab }) => {
-      const r = (tall ? demo : el).getBoundingClientRect()
+    if (scrolled < vh * 1.2) hero?.style.setProperty('--go', tall ? '0' : (scrolled / vh).toFixed(4))
+
+    steps.forEach(({ el, tab }, i) => {
+      const r = stepBoxes[i]
       if (isFar(r)) return
-      const played = clamp(tall ? (vh * 0.85 - r.top) / (vh * 0.6) : (vh * 0.1 - r.top) / ((r.height - vh) * 0.88)).toFixed(4)
+      const played = clamp(tall ? (vh * 0.85 - r.top) / (vh * 0.45) : (vh * 0.1 - r.top) / Math.max(1, (r.height - vh) * 0.88)).toFixed(4)
       el.style.setProperty('--a', played)
       tab?.style.setProperty('--a', played)
       // Text bows out as its panel leaves, so the rows have the screen to themselves.
       el.style.setProperty('--stay', tall ? '1' : clamp((r.bottom / vh - 0.6) / 0.35).toFixed(3))
     })
 
-    scrubs.forEach((el) => {
-      const r = el.getBoundingClientRect()
+    scrubs.forEach((el, i) => {
+      const r = scrubBoxes[i]
       if (isFar(r)) return
       el.style.setProperty('--p', String(clamp((vh * 0.86 - r.top) / (vh * 0.36 + r.height), 0, 1.05)))
     })
